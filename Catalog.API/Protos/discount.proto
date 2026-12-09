@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+option csharp_namespace = "Discount.Grpc";
+
+service DiscountService {
+  rpc GetDiscount (GetDiscountRequest) returns (DiscountResponse);
+}
+
+message GetDiscountRequest {
+  int32 catalogId = 1;
+}
+
+message DiscountResponse {
+  int32 id = 1;
+  int32 catalogId = 2;
+  double amount = 3;
+}

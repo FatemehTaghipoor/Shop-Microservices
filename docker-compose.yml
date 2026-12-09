@@ -1,0 +1,59 @@
+﻿services:
+  # 1. دیتابیس SQL Server (برای Catalog)
+  sqldata:
+    image: docker-mcr-mirror.kargadan.ir/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=ShopProject!123
+    ports:
+      - "1434:1433"
+    volumes:
+      - sql_data:/var/opt/mssql
+
+  # 2. دیتابیس PostgreSQL (برای Discount)
+  discountdb:
+    image: postgres:15
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=admin1234
+      - POSTGRES_DB=DiscountDb
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db-scripts:/docker-entrypoint-initdb.d
+
+  # 3. سرویس Catalog
+  catalog-api:
+    build:
+      context: ./Catalog.API          # ← مسیر درست شد
+      dockerfile: Dockerfile
+      network: host                   # ← برای دانلود پکیج‌ها
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqldata;Database=CatalogDb;User Id=sa;Password=ShopProject!123;TrustServerCertificate=True;
+      - DiscountGrpcUrl=http://discount-api:8080
+      - RabbitMq__Host=host.docker.internal
+    ports:
+      - "8080:8080"
+    depends_on:
+      - sqldata
+
+  # 4. سرویس Discount
+  discount-api:
+    build:
+      context: ./Discount.API         # ← مسیر درست شد
+      dockerfile: Dockerfile
+      network: host                   # ← برای دانلود پکیج‌ها
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=discountdb;Port=5432;Database=DiscountDb;Username=admin;Password=admin1234
+      - RabbitMq__Host=host.docker.internal
+    ports:
+      - "8081:8080"
+    depends_on:
+      - discountdb
+
+volumes:
+  sql_data:
+  postgres_data:
