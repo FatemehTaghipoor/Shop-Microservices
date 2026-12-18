@@ -30,6 +30,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "db-scripts", "db-scripts", 
 		init.sql = init.sql
 	EndProjectSection
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Order.API", "Order.API\Order.API.csproj", "{4E74676E-3A51-49FF-B33C-720762D6FC62}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Order.API.Tests", "Order.API.Tests\Order.API.Tests.csproj", "{55374965-C6DF-467B-B8F6-A6219E28DE57}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -48,6 +52,14 @@ Global
 		{ADDA0060-5853-4859-ACA3-322D1B6893FD}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{ADDA0060-5853-4859-ACA3-322D1B6893FD}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{ADDA0060-5853-4859-ACA3-322D1B6893FD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4E74676E-3A51-49FF-B33C-720762D6FC62}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4E74676E-3A51-49FF-B33C-720762D6FC62}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4E74676E-3A51-49FF-B33C-720762D6FC62}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4E74676E-3A51-49FF-B33C-720762D6FC62}.Release|Any CPU.Build.0 = Release|Any CPU
+		{55374965-C6DF-467B-B8F6-A6219E28DE57}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{55374965-C6DF-467B-B8F6-A6219E28DE57}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{55374965-C6DF-467B-B8F6-A6219E28DE57}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{55374965-C6DF-467B-B8F6-A6219E28DE57}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -56,6 +68,7 @@ Global
 		{D63D97FE-B90C-49B9-BCE3-43FE661C58DF} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{A0C3A08A-C5C9-43D1-B7B7-9B68C46894E0} = {D63D97FE-B90C-49B9-BCE3-43FE661C58DF}
 		{ADDA0060-5853-4859-ACA3-322D1B6893FD} = {D63D97FE-B90C-49B9-BCE3-43FE661C58DF}
+		{4E74676E-3A51-49FF-B33C-720762D6FC62} = {D63D97FE-B90C-49B9-BCE3-43FE661C58DF}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {30BBCC46-6345-4DA8-A21E-D09FE4F0C75C}

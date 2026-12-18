@@ -1,15 +1,15 @@
-﻿# eShop-devsharp Project Notes
-
-## General Architecture
+﻿## General Architecture
 - Architecture Pattern: Microservices
 - Language: C# / .NET 8
-- Databases: SQL Server (Catalog), PostgreSQL (Discount), Redis (Basket)
+- Databases: SQL Server (Catalog, Order), PostgreSQL (Discount), Redis (Basket - planned)
 - Communication: gRPC (Synchronous), RabbitMQ (Asynchronous)
+- Patterns: DDD, CQRS, Saga Orchestration, Resilience (Polly)
 
 ## Folder Structure
 - `src/BuildingBlocks`: Shared code
 - `src/Services/Catalog`: Catalog service (DDD + CQRS)
-
+- `src/Services/Discount`: Discount service (gRPC + PostgreSQL)
+- `src/Services/Order`: Order service (Saga Orchestration + SQL Server)
 ---
 
 ## Day 1 (Date: 2026/11/06)
@@ -241,3 +241,188 @@
 ### Learnings:
 - API Key is a simpler method for authentication between services.
 - `dbContext.Database.Migrate()` eliminates the need for manual `dotnet ef` commands.
+
+---
+## Day 18 (Date: 2026/12/18)
+### Completed Tasks:
+- Created the `Order.API` project with ASP.NET Core Web API (.NET 8).
+- Installed and configured required NuGet packages (MediatR, EF Core SQL Server, gRPC Client/Factory/Tools, Google.Protobuf, FluentValidation).
+- Created Clean Architecture folder structure (`Application`, `Controllers`, `Domain`, `Infrastructure`, `Sagas`).
+- Implemented Domain Layer base classes (`Entity`, `AggregateRoot`, `IDomainEvent`).
+- Implemented `Order` Aggregate Root with encapsulated business rules and status transitions.
+- Created `OrderItem`, `OrderStatus`, and `OrderDomainException`.
+- Designed Saga state models (`OrderSagaState`, `SagaStatus`) with explicit flags for compensation logic.
+- Created `OrderContext` with `Orders`, `OrderItems`, and `SagaStates` DbSets (with alias to avoid namespace conflict).
+- Configured initial `Program.cs` and `appsettings.json` (connection string for future Docker setup).
+
+### Learnings:
+- The `Order` class name conflicts with the `Order.API` namespace; using a type alias (`OrderEntity`) solves this in `OrderContext`.
+- EF Core's `OwnsMany` is used to map `OrderItem` as part of the `Order` aggregate without a separate DbSet key.
+- Saga models should have explicit boolean flags (`InventoryReserved`, `DiscountApplied`, `PaymentProcessed`) instead of relying only on enum status, to make compensation logic precise.
+- In DDD, changing entity state (e.g., status transitions) should happen through domain methods, not direct property assignment.
+
+### Issues & Solutions:
+- Issue: `'Order' is a namespace but is used like a type` in `OrderContext`.
+  Solution: Added `using OrderEntity = Order.API.Domain.AggregatesModel.OrderAggregate.Order;` alias.
+- Issue: `Cannot convert lambda expression to type 'string'` in `OwnsMany`.
+  Solution: Added `using Microsoft.EntityFrameworkCore.Metadata;` and ensured consistent EF Core package versions (8.0.34).
+- Issue: `Npgsql 8.0.2` had a known high severity vulnerability (CVE-2024-32655).
+  Solution: Updated Npgsql to version `8.0.3` in the relevant `.csproj`.
+
+  ---
+
+  ## Day 19 (Date: 2026/12/18)
+### Completed Tasks:
+- Created Application contracts (`IInventoryService`, `IDiscountService`, `IPaymentService`).
+- Implemented gRPC clients (`InventoryGrpcClient`, `DiscountGrpcClient`) with simulated behavior.
+- Implemented `PaymentSimulator` (simulated payment failure for amounts > 1000).
+- Implemented `OrderSagaOrchestrator` with compensation logic based on explicit flags.
+- Registered all services in `Program.cs` DI container.
+
+### Learnings:
+- Separating service contracts (interfaces) from implementations allows easy mocking in unit tests.
+- Saga Orchestrator must compensate in reverse order of execution (Payment → Discount → Inventory).
+- Explicit boolean flags in Saga state (`InventoryReserved`, `DiscountApplied`, `PaymentProcessed`) are more reliable than enum status alone for compensation decisions.
+- `Task.Delay` in simulated clients mimics real network latency for testing async flows.
+
+### Issues & Solutions:
+- (No issues for Day 19)
+
+---
+
+## Day 20 (Date: 2026/12/18)
+### Completed Tasks:
+- Copied `discount.proto` from Discount.API to Order.API (GrpcServices=Client).
+- Created `catalog.proto` for inventory reservation/release contract.
+- Implemented real gRPC clients (`InventoryGrpcClient`, `DiscountGrpcClient`).
+- Implemented MediatR Command (`CreateOrderCommand`, `Validator`, `Handler`).
+- Created `OrdersController` with `POST /api/Orders` endpoint.
+- Registered MediatR and gRPC clients in `Program.cs`.
+
+### Learnings:
+- gRPC clients in Order are registered with `AddGrpcClient<T>` pointing to service addresses.
+- MediatR Command Handler can orchestrate Saga execution after persisting the Order.
+- FluentValidation's `RuleForEach` + `ChildRules` validates nested collection items cleanly.
+- `CancellationToken` should be passed through the entire chain (Controller → Handler → Saga → gRPC).
+- The `discount.proto` namespace is `Discount.Grpc` and the service class is `DiscountService` (not `DiscountGrpc`).
+
+### Issues & Solutions:
+- Issue: `DiscountGrpc` type not found in Order.API.
+  Solution: Matched `using` to `option csharp_namespace = "Discount.Grpc"` and used `DiscountService.DiscountServiceClient`.
+
+  ---
+
+  ## Day 21 (Date: 2026/12/18)
+### Completed Tasks:
+- Added `StockReservation` entity to Catalog domain for tracking reserved stock per order.
+- Updated `CatalogContext` with `StockReservations` DbSet and model configuration.
+- Implemented full `CatalogGrpcService` (ReserveInventory + ReleaseInventory with real DB persistence).
+- Added migration for `StockReservations` table.
+- Verified compensation logic in `OrderSagaOrchestrator` (reverse order: Payment → Discount → Inventory).
+
+### Learnings:
+- To support real inventory release, we must persist reservations (not just decrement stock).
+- `StockReservation` acts as a ledger between order and product, enabling idempotent release.
+- Migrations should be created but applied only in Docker environment (Day 27).
+- Compensation must follow reverse order of the saga steps to maintain consistency.
+
+### Issues & Solutions:
+- (No issues for Day 21)
+
+---
+
+## Day 22 (Date: 2026/12/18)
+### Completed Tasks:
+- Created `Order.API.Tests` project (xUnit) and referenced `Order.API`.
+- Installed Moq and EF Core InMemory packages.
+- Created `InMemoryContextFactory` helper for isolated DB tests.
+- Wrote 3 unit tests for `OrderSagaOrchestrator`:
+  - Happy path (all steps succeed → Completed).
+  - Payment failure (compensation triggers → Failed).
+  - Inventory failure (no compensation → Failed).
+- Successfully ran all tests (3 Order tests + 4 Catalog tests = 7 green).
+
+### Learnings:
+- Moq's `Setup(...).ReturnsAsync(...)` allows mocking gRPC service interfaces cleanly.
+- `UseInMemoryDatabase` with unique DB name per test ensures isolation.
+- `Times.Once` / `Times.Never` in `Verify` confirms compensation was (or wasn't) called.
+- Testing both success and failure paths is essential for Saga correctness.
+- `NullLogger<T>.Instance` is a cleaner alternative to mocking `ILogger<T>` with Moq.
+- Computed properties (e.g., `OrderItem.Total => UnitPrice * Quantity`) must NOT be mapped in EF Core `OwnsMany` because they have no setter/backing field.
+
+### Issues & Solutions:
+- Issue: `No backing field could be found for property 'OrderItem.Total'`.
+  Solution: Removed `ib.Property(i => i.Total);` from `OwnsMany` configuration. `Total` is computed at read time, not persisted.
+- Issue: `OrderItem.Id` in Owned Type caused InMemory tracking conflicts.
+  Solution: Added `ib.Property(i => i.Id).ValueGeneratedNever();` inside `OwnsMany`.
+
+  ---
+
+  ## Day 23 (Date: 2026/12/18)
+### Completed Tasks:
+- Installed Polly and Microsoft.Extensions.Http.Polly packages in Order.API.
+- Created `ResiliencePolicies` class with Retry (exponential backoff) and CircuitBreaker policies.
+- Applied policies to both gRPC clients (Catalog and Discount) via `AddPolicyHandler`.
+- Confirmed fallback behavior in gRPC clients (return false / 0m on failure).
+- Added a resilience test ensuring Orchestrator fails gracefully when a service throws `RpcException`.
+
+### Learnings:
+- gRPC errors are thrown as `Grpc.Core.RpcException`, not `HttpRequestException`; Polly policies must handle that type.
+- `AddPolicyHandler` chains policies on the `HttpClient` used by gRPC channels.
+- Retry + CircuitBreaker combination prevents cascading failures in microservices.
+- Fallback (try-catch returning default) inside the client ensures the Saga receives a boolean/zero instead of an exception.
+
+### Issues & Solutions:
+- (No issues for Day 23)
+
+---
+
+## Day 24 (Date: 2026/12/18)
+### Completed Tasks:
+- Added API Key authentication via custom `ApiKeyMiddleware` (checks `X-Api-Key` header).
+- Excluded `/swagger` path from API Key requirement.
+- Implemented `GlobalExceptionHandler` using `IExceptionHandler` (like Catalog Day 7).
+- Mapped `OrderDomainException` → 400 ProblemDetails, other exceptions → 500.
+- Updated `Program.cs` to register exception handler and middleware.
+
+### Learnings:
+- `IExceptionHandler` in .NET 8 is the modern replacement for custom middleware try-catch.
+- `ProblemDetails` standardizes error responses across microservices (consistent with Catalog).
+- API Key middleware should run after `UseAuthorization()` and before `MapControllers()`.
+- Swagger path must be excluded from API Key check to allow local testing.
+
+### Issues & Solutions:
+- (No issues for Day 24)
+
+---
+
+## Day 25 (Date: 2026/12/18)
+### Completed Tasks:
+- Created `Dockerfile` for Order.API (multi-stage build, like Catalog).
+- Added `order-api` service to `docker-compose.yml` (port 8082, shared `sqldata`).
+- Verified `appsettings.json` (ConnectionString, Services, ApiKey).
+- Confirmed `init.sql` doesn't need changes (EF Core Migrate handles DB creation).
+- **Did NOT run Docker** (scheduled for Day 27).
+
+### Learnings:
+- Shared SQL Server instance can host multiple databases (`CatalogDb`, `ShopOrderDb`) — no need for separate container.
+- Environment variables in `docker-compose.yml` override `appsettings.json` (e.g., `Services__Catalog`).
+- Multi-stage Dockerfile keeps final image small by separating build from runtime.
+- `db.Database.Migrate()` in Program.cs eliminates need for manual `init.sql` for Order.
+
+### Issues & Solutions:
+- (No issues for Day 25)
+
+---
+
+## Day 26 (Date: 2026/12/18)
+### Completed Tasks:
+- Updated `README.md` with 3-service architecture and Saga documentation.
+- Updated `PROJECT-NOTES.md` and `PROJECT_NOTES_FA.md` (General Architecture, Folder Structure, Days 18-26).
+
+### Learnings:
+- Clear documentation of Saga compensation logic is critical for portfolio.
+- Keeping English and Persian notes in sync helps consistency.
+
+### Issues & Solutions:
+- (No issues for Day 26)

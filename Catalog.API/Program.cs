@@ -1,14 +1,15 @@
 ﻿using Catalog.API.EventHandlers;
 using Catalog.API.Infrastructure;
+using Catalog.API.Services;
 using Discount.Grpc;
 using FluentValidation;
 using MassTransit;
 using MediatR;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using System.Data;
 using Polly;
 using Polly.Extensions.Http;
+using System.Data;
 
 namespace CatalogAPI
 {
@@ -25,6 +26,7 @@ namespace CatalogAPI
             builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
             builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
             builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(Catalog.API.Application.Behaviors.TransactionBehavior<,>));
+            builder.Services.AddGrpc();
 
             // 2. دیتابیس
             builder.Services.AddDbContext<CatalogContext>(options =>
@@ -125,6 +127,7 @@ namespace CatalogAPI
             }
 
             app.UseCors("CorsPolicy");
+            app.MapGrpcService<CatalogGrpcService>();
             app.MapControllers();
 
             app.Run();

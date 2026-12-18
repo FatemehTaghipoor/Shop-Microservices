@@ -9,7 +9,7 @@ namespace Catalog.API.Infrastructure
         {
         }
         public DbSet<CatalogItem> CatalogItems { get; set; }
-
+        public DbSet<StockReservation> StockReservations => Set<StockReservation>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // تنظیم دقت (Precision) برای فیلد قیمت
@@ -18,6 +18,12 @@ namespace Catalog.API.Infrastructure
                 .HasPrecision(18, 2); // 18 رقم کلی، 2 رقم اعشار
 
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<StockReservation>(b =>
+            {
+                b.HasKey(r => r.Id);
+                b.Property(r => r.OrderId).IsRequired();
+            });
         }
     }
 }

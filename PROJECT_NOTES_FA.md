@@ -1,6 +1,4 @@
-﻿# یادداشت‌های پروژه eShop-devsharp
-
-## معماری کلی
+﻿## معماری کلی
 - الگوی معماری: میکروسرویس (Microservices)
 - زبان: C# / .NET 8
 - دیتابیس‌ها: SQL Server (برای Catalog)، PostgreSQL (برای Discount)، Redis (برای Basket)
@@ -9,7 +7,6 @@
 ## ساختار پوشه‌ها
 - `src/BuildingBlocks`: کدهای مشترک بین سرویس‌ها
 - `src/Services/Catalog`: سرویس محصولات (پیاده‌سازی با DDD + CQRS)
-
 ---
 
 ## روز ۱ (تاریخ: 2026/11/06)
@@ -60,6 +57,8 @@
 ### مشکلات و راه‌حل‌ها:
 - (مشکلی برای روز ۳ وجود نداشت)
 
+---
+
 ## روز ۴ و ۵ (تاریخ: 2026/11/10)
 ### کارهای انجام شده:
 - نصب و راه‌اندازی پکیج‌های `MediatR` و `FluentValidation.AspNetCore`.
@@ -76,6 +75,9 @@
 ### مشکلات و راه‌حل‌ها:
 - مشکل: خطای `The attribute "Include" in element <PackageReference> is unrecognized`. راه‌حل: ساختار فایل `.csproj` به هم ریخته بود (پکیج‌ها داخل تگ اشتباهی بودند). فایل را بازنویسی کردم.
 
+
+---
+
 ## روز ۶ (تاریخ: 2026/11/12)
 ### کارهای انجام شده:
 - پیاده‌سازی سمت Query در CQRS (ساخت `GetCatalogItemsQuery` و `Handler`).
@@ -85,6 +87,8 @@
 ### یادگیری‌ها:
 - در CQRS، برای خواندن داده‌ها نیازی به رعایت محدودیت‌های Aggregate نیست و می‌توان مستقیماً از `DTO` استفاده کرد.
 - `CancellationToken` در Queryها برای لغو عملیات در صورت قطع شدن درخواست کاربر و جلوگیری از هدر رفتن منابع استفاده می‌شود.
+
+---
 
 ## روز ۷ (تاریخ: 2026/11/12)
 ### کارهای انجام شده:
@@ -96,6 +100,8 @@
 - استفاده از `IExceptionHandler` در .NET 8 جایگزین روش‌های قدیمی `try-catch` در Middleware شده است.
 - `ProblemDetails` یک استاندارد برای برگرداندن خطاها در APIهاست که خوانایی را برای فرانت‌اند بیشتر می‌کند.
 - برگرداندن `true` از متد `TryHandleAsync` به ASP.NET Core می‌گوید که "من خطا را مدیریت کردم، خودت کاری نکن".
+
+---
 
 ## روز ۸ (تاریخ: 2026/11/12)
 ### کارهای انجام شده:
@@ -110,6 +116,8 @@
 - `UseInMemoryDatabase` به ما اجازه می‌دهد بدون نیاز به SQL Server، کدهای EF Core را تست کنیم.
 - تست واحد از خراب شدن قابلیت‌های قبلی در صورت تغییر کد جلوگیری می‌کند (Regression).
 
+---
+
 ## روز ۹ (تاریخ: 2026/11/12)
 ### کارهای انجام شده:
 - نصب پکیج‌های `Dapper` و `Microsoft.Data.SqlClient`.
@@ -120,6 +128,8 @@
 - Dapper یک Micro-ORM است که سرعت بسیار بالایی در خواندن داده‌ها (Read) دارد.
 - در معماری CQRS، برای بخش خواندن (Query) معمولاً از Dapper و برای بخش نوشتن (Command) از EF Core استفاده می‌شود.
 - `QueryAsync<T>` در Dapper نتایج کوئری SQL را مستقیماً به DTOها نگاشت (Map) می‌کند.
+
+---
 
 ## روز ۱۰ (تاریخ: 2026/11/12)
 ### کارهای انجام شده:
@@ -132,6 +142,8 @@
 - در DDD، برای تغییر هر ویژگی، باید از متدهای موجودیت (مثل `UpdatePrice`) استفاده کنیم، نه اینکه مستقیماً Property را تغییر دهیم.
 - `PUT` برای به‌روزرسانی کامل و `DELETE` برای حذف منابع در REST API استفاده می‌شود.
 - خطای `Id mismatch` زمانی رخ می‌دهد که Id در URL با Id در Body درخواست فرق داشته باشد.
+
+---
 
 ## روز ۱۱ (تاریخ: 2026/11/19)
 ### کارهای انجام شده:
@@ -150,6 +162,8 @@
 - اگر پورت ۱۴۳۳ روی ویندوز اشغال باشد، می‌توان آن را به ۱۴۳۴ تغییر داد.
 - SQL Server رمزهای ساده (مثل `ShopProject`) را قبول نمی‌کند و به رمز قوی‌تر (حداقل ۸ کاراکتر با حروف بزرگ، کوچک، عدد و نماد) نیاز دارد.
 
+---
+
 ## روز ۱۲ (تاریخ: 2026/11/20)
 ### کارهای انجام شده:
 - ساخت پروژه `Discount.API` با دیتابیس PostgreSQL (برای تخفیف‌ها).
@@ -164,6 +178,8 @@
 - `GrpcServices="Server"` برای پروژه‌ای است که سرویس را ارائه می‌دهد و `GrpcServices="Client"` برای پروژه‌ای که از آن سرویس استفاده می‌کند.
 - پکیج `Grpc.Net.ClientFactory` برای استفاده از `AddGrpcClient` در DI لازم است.
 
+---
+
 ## روز ۱۳ (تاریخ: 2026/11/20)
 ### کارهای انجام شده:
 - اضافه کردن سرویس `Discount.API` و دیتابیس PostgreSQL به `docker-compose.yml`.
@@ -175,6 +191,8 @@
 - برای ارتباط بین میکروسرویس‌ها در محیط داکر، باید از نام سرویس (مثل `discount-api`) استفاده کرد، نه `localhost`.
 - استفاده از فایل `init.sql` برای ساخت جداول و داده‌های اولیه در PostgreSQL.
 - در Queryها می‌توانیم به سرویس‌های دیگر وصل شویم و اطلاعات را تجمیع کنیم (الگوی Aggregator).
+
+---
 
 ## روز ۱۴ (تاریخ: 2026/12/04)
 ### کارهای انجام شده:
@@ -189,6 +207,8 @@
 - `IPublishEndpoint` برای ارسال پیام و `IConsumer<T>` برای دریافت پیام استفاده می‌شود.
 - RabbitMQ Management UI (پورت 15672) برای مانیتور کردن صف‌ها بسیار کاربردی است.
 
+---
+
 ## روز ۱۵ (تاریخ: 2026/12/04)
 ### کارهای انجام شده:
 - نصب و راه‌اندازی کتابخانه `Polly` در سرویس Catalog.
@@ -202,6 +222,8 @@
 - `CircuitBreakerAsync` مدار را بعد از تعداد مشخصی خطا قطع می‌کند تا سرویس فرصت بازیابی داشته باشد.
 - همیشه باید یک Fallback (مثل `try-catch`) داشته باشیم تا در صورت شکست نهایی، برنامه از کار نیفتد.
 
+---
+
 ## روز ۱۶ (تاریخ: 2026/12/09)
 ### کارهای انجام شده:
 - حل مشکل ساخت جدول `Discounts` با استفاده از `DatabaseInitializer`.
@@ -211,6 +233,8 @@
 ### یادگیری‌ها:
 - همیشه با `docker ps` چک کن که همه کانتینرها (با پیشوند `shop-`) در حال اجرا هستند.
 - ساخت جدول در کد (با `DatabaseInitializer`) راه‌حل مطمئن‌تری نسبت به `init.sql` است.
+
+---
 
 ## روز ۱۷ (تاریخ: 2026/12/09)
 ### کارهای انجام شده:
@@ -222,3 +246,189 @@
 ### یادگیری‌ها:
 - API Key روش ساده‌تری برای احراز هویت بین سرویس‌هاست.
 - `dbContext.Database.Migrate()` از اجرای دستی `dotnet ef` جلوگیری می‌کند.
+
+---
+## روز ۱۸ (تاریخ: 2026/12/18)
+### کارهای انجام شده:
+- ساخت پروژه `Order.API` با ASP.NET Core Web API (.NET 8).
+- نصب و تنظیم پکیج‌های NuGet مورد نیاز (MediatR، EF Core SQL Server، gRPC Client/Factory/Tools، Google.Protobuf، FluentValidation).
+- ساخت ساختار پوشه‌های Clean Architecture (`Application`، `Controllers`، `Domain`، `Infrastructure`، `Sagas`).
+- پیاده‌سازی کلاس‌های پایه لایه Domain (`Entity`، `AggregateRoot`، `IDomainEvent`).
+- پیاده‌سازی ریشه Aggregate به نام `Order` همراه با قوانین کسب‌وکار و انتقال وضعیت‌ها.
+- ساخت `OrderItem`، `OrderStatus` و `OrderDomainException`.
+- طراحی مدل‌های وضعیت Saga (`OrderSagaState`، `SagaStatus`) با فلگ‌های صریح برای منطق Compensation.
+- ساخت `OrderContext` با DbSetهای `Orders`، `OrderItems` و `SagaStates` (با alias برای جلوگیری از تداخل namespace).
+- تنظیم اولیه `Program.cs` و `appsettings.json` (Connection String برای داکر در آینده).
+
+### یادگیری‌ها:
+- نام کلاس `Order` با namespace پروژه (`Order.API`) تداخل دارد؛ استفاده از type alias (`OrderEntity`) این مشکل را در `OrderContext` حل می‌کند.
+- در EF Core از `OwnsMany` برای نگاشت `OrderItem` به‌عنوان بخشی از Aggregate `Order` استفاده می‌شود، بدون نیاز به DbSet جداگانه.
+- مدل‌های Saga باید فلگ‌های بولی صریح (`InventoryReserved`، `DiscountApplied`، `PaymentProcessed`) داشته باشند تا منطق Compensation دقیق‌تر باشد.
+- در DDD، تغییر وضعیت موجودیت باید از طریق متدهای دامنه انجام شود، نه تغییر مستقیم Property.
+
+### مشکلات و راه‌حل‌ها:
+- مشکل: خطای `'Order' is a namespace but is used like a type` در `OrderContext`.
+  راه‌حل: افزودن alias با `using OrderEntity = Order.API.Domain.AggregatesModel.OrderAggregate.Order;`.
+- مشکل: خطای `Cannot convert lambda expression to type 'string'` در `OwnsMany`.
+  راه‌حل: افزودن `using Microsoft.EntityFrameworkCore.Metadata;` و هماهنگ کردن نسخه پکیج‌های EF Core (8.0.34).
+- مشکل: پکیج `Npgsql 8.0.2` دارای آسیب‌پذیری با شدت بالا (CVE-2024-32655) بود.
+  راه‌حل: به‌روزرسانی Npgsql به نسخه `8.0.3` در `.csproj` مربوطه.
+
+  ---
+
+  ## روز ۱۹ (تاریخ: 2026/12/18)
+### کارهای انجام شده:
+- ساخت اینترفیس‌های Application (`IInventoryService`، `IDiscountService`، `IPaymentService`).
+- پیاده‌سازی کلاینت‌های gRPC (`InventoryGrpcClient`، `DiscountGrpcClient`) با رفتار شبیه‌سازی‌شده.
+- پیاده‌سازی `PaymentSimulator` (شبیه‌سازی شکست پرداخت برای مبالغ بالای ۱۰۰۰).
+- پیاده‌سازی `OrderSagaOrchestrator` با منطق Compensation مبتنی بر فلگ‌های صریح.
+- ثبت همه سرویس‌ها در `Program.cs`.
+
+### یادگیری‌ها:
+- جدا کردن قراردادهای سرویس (اینترفیس‌ها) از پیاده‌سازی باعث Mock کردن راحت در تست‌ها می‌شود.
+- Orchestrator باید Compensation را به ترتیب معکوس اجرا کند (Payment → Discount → Inventory).
+- فلگ‌های بولی صریح در وضعیت Saga (`InventoryReserved`، `DiscountApplied`، `PaymentProcessed`) برای تصمیم‌گیری Compensation قابل‌اعتمادتر از Enum هستند.
+- `Task.Delay` در کلاینت‌های شبیه‌سازی‌شده، تأخیر شبکه واقعی را برای تست جریان‌های async شبیه‌سازی می‌کند.
+
+### مشکلات و راه‌حل‌ها:
+- (مشکلی برای روز ۱۹ وجود نداشت)
+
+---
+
+## روز ۲۰ (تاریخ: 2026/12/18)
+### کارهای انجام شده:
+- کپی کردن `discount.proto` از Discount.API به Order.API (با GrpcServices=Client).
+- ساخت `catalog.proto` برای قرارداد رزرو/آزادسازی موجودی.
+- پیاده‌سازی کلاینت‌های واقعی gRPC (`InventoryGrpcClient`، `DiscountGrpcClient`).
+- پیاده‌سازی MediatR Command (`CreateOrderCommand`، `Validator`، `Handler`).
+- ساخت `OrdersController` با Endpoint `POST /api/Orders`.
+- ثبت MediatR و کلاینت‌های gRPC در `Program.cs`.
+
+### یادگیری‌ها:
+- کلاینت‌های gRPC در Order با `AddGrpcClient<T>` و آدرس سرویس‌ها ثبت می‌شوند.
+- Handler در MediatR می‌تواند پس از ذخیره Order، اجرای Saga را هماهنگ کند.
+- `RuleForEach` و `ChildRules` در FluentValidation برای اعتبارسنجی آیتم‌های تودرتو عالی هستند.
+- `CancellationToken` باید در کل زنجیره (Controller → Handler → Saga → gRPC) منتقل شود.
+- namespace داخل `discount.proto` برابر `Discount.Grpc` است و کلاس سرویس `DiscountService` نام دارد (نه `DiscountGrpc`).
+
+### مشکلات و راه‌حل‌ها:
+- مشکل: خطای پیدا نشدن `DiscountGrpc` در Order.API.
+  راه‌حل: هماهنگ کردن `using` با `option csharp_namespace = "Discount.Grpc"` و استفاده از `DiscountService.DiscountServiceClient`.
+
+  ---
+
+  ## روز ۲۱ (تاریخ: 2026/12/18)
+### کارهای انجام شده:
+- افزودن موجودیت `StockReservation` به دامنه Catalog برای رهگیری موجودی رزروشده به ازای هر سفارش.
+- به‌روزرسانی `CatalogContext` با DbSet `StockReservations` و تنظیمات مدل.
+- پیاده‌سازی کامل `CatalogGrpcService` (ReserveInventory + ReleaseInventory با ذخیره‌سازی واقعی).
+- افزودن Migration برای جدول `StockReservations`.
+- بررسی منطق Compensation در `OrderSagaOrchestrator` (ترتیب معکوس: Payment → Discount → Inventory).
+
+### یادگیری‌ها:
+- برای Release واقعی موجودی، باید رزروها را ذخیره کنیم (نه فقط کاهش موجودی).
+- `StockReservation` به‌عنوان دفتر کل بین سفارش و محصول عمل می‌کند و Release را idempotent می‌کند.
+- Migrationها باید ساخته شوند ولی فقط در محیط Docker اجرا شوند (روز ۲۷).
+- Compensation باید به ترتیب معکوس مراحل Saga اجرا شود تا یکپارچگی حفظ شود.
+
+### مشکلات و راه‌حل‌ها:
+- (مشکلی برای روز ۲۱ وجود نداشت)
+
+---
+
+## روز ۲۲ (تاریخ: 2026/12/18)
+### کارهای انجام شده:
+- ساخت پروژه `Order.API.Tests` (xUnit) و ارجاع به `Order.API`.
+- نصب پکیج‌های Moq و EF Core InMemory.
+- ساخت Helper به نام `InMemoryContextFactory` برای تست‌های ایزوله دیتابیس.
+- نوشتن ۳ تست واحد برای `OrderSagaOrchestrator`:
+  - مسیر موفق (همه مراحل موفق → Completed).
+  - شکست پرداخت (Compensation اجرا می‌شه → Failed).
+  - شکست موجودی (بدون Compensation → Failed).
+- اجرای موفق همه تست‌ها (۳ تست Order + ۴ تست Catalog = ۷ سبز).
+
+### یادگیری‌ها:
+- `Setup(...).ReturnsAsync(...)` در Moq اجازه می‌دهد اینترفیس‌های gRPC را تمیز Mock کنیم.
+- `UseInMemoryDatabase` با نام یکتا برای هر تست، ایزوله بودن را تضمین می‌کند.
+- `Times.Once` / `Times.Never` در `Verify` تأیید می‌کند که Compensation صدا زده شده (یا نشده).
+- تست کردن هر دو مسیر موفق و شکست برای صحت Saga ضروری است.
+- `NullLogger<T>.Instance` جایگزین تمیزتری برای Mock کردن `ILogger<T>` با Moq است.
+- پراپرتی‌های محاسباتی (مثل `OrderItem.Total => UnitPrice * Quantity`) نباید در `OwnsMany` نگاشت شوند چون setter/backing field ندارند.
+
+### مشکلات و راه‌حل‌ها:
+- مشکل: خطای `No backing field could be found for property 'OrderItem.Total'`.
+  راه‌حل: حذف `ib.Property(i => i.Total);` از `OwnsMany`. مقدار `Total` موقع خواندن محاسبه می‌شود و ذخیره نمی‌شود.
+- مشکل: `OrderItem.Id` در Owned Type باعث تداخل tracking در InMemory می‌شد.
+  راه‌حل: افزودن `ib.Property(i => i.Id).ValueGeneratedNever();` داخل `OwnsMany`.
+
+  ---
+
+  ## روز ۲۳ (تاریخ: 2026/12/18)
+### کارهای انجام شده:
+- نصب پکیج‌های Polly و Microsoft.Extensions.Http.Polly در Order.API.
+- ساخت کلاس `ResiliencePolicies` با سیاست‌های Retry (Exponential Backoff) و CircuitBreaker.
+- اعمال سیاست‌ها روی هر دو کلاینت gRPC (Catalog و Discount) با `AddPolicyHandler`.
+- تأیید رفتار Fallback در کلاینت‌های gRPC (برگرداندن false / 0m در صورت خطا).
+- افزودن یک تست Resilience برای اطمینان از Fail شدن Graceful در صورت پرتاب `RpcException`.
+
+### یادگیری‌ها:
+- خطاهای gRPC به‌صورت `Grpc.Core.RpcException` پرتاب می‌شوند، نه `HttpRequestException`؛ سیاست‌های Polly باید این نوع را مدیریت کنند.
+- `AddPolicyHandler` سیاست‌ها را روی `HttpClient` مورد استفاده کانال gRPC زنجیر می‌کند.
+- ترکیب Retry + CircuitBreaker از شکست‌های زنجیره‌ای در میکروسرویس‌ها جلوگیری می‌کند.
+- Fallback (try-catch با برگرداندن مقدار پیش‌فرض) داخل کلاینت باعث می‌شود Saga به‌جای استثنا، boolean/صفر دریافت کند.
+
+### مشکلات و راه‌حل‌ها:
+- (مشکلی برای روز ۲۳ وجود نداشت)
+
+---
+
+## روز ۲۴ (تاریخ: 2026/12/18)
+### کارهای انجام شده:
+- افزودن احراز هویت با API Key از طریق `ApiKeyMiddleware` سفارشی (بررسی هدر `X-Api-Key`).
+- مستثنی کردن مسیر `/swagger` از نیاز به API Key.
+- پیاده‌سازی `GlobalExceptionHandler` با استفاده از `IExceptionHandler` (مثل روز ۷ Catalog).
+- نگاشت `OrderDomainException` به 400 ProblemDetails و سایر خطاها به 500.
+- به‌روزرسانی `Program.cs` برای ثبت Exception Handler و Middleware.
+
+### یادگیری‌ها:
+- `IExceptionHandler` در .NET 8 جایگزین مدرن try-catch در Middleware سفارشی است.
+- `ProblemDetails` پاسخ‌های خطا را در سراسر میکروسرویس‌ها استاندارد می‌کند (هماهنگ با Catalog).
+- Middleware مربوط به API Key باید بعد از `UseAuthorization()` و قبل از `MapControllers()` اجرا شود.
+- مسیر Swagger باید از بررسی API Key مستثنی شود تا تست محلی ممکن باشد.
+
+### مشکلات و راه‌حل‌ها:
+- (مشکلی برای روز ۲۴ وجود نداشت)
+
+
+---
+
+## روز ۲۵ (تاریخ: 2026/12/18)
+### کارهای انجام شده:
+- ساخت `Dockerfile` برای Order.API (Multi-stage build، مثل Catalog).
+- افزودن سرویس `order-api` به `docker-compose.yml` (پورت 8082، اشتراکی با `sqldata`).
+- بررسی `appsettings.json` (ConnectionString، Services، ApiKey).
+- تأیید عدم نیاز به تغییر `init.sql` (EF Core Migrate خودش دیتابیس را می‌سازد).
+- **Docker اجرا نشد** (موکول به روز ۲۷).
+
+### یادگیری‌ها:
+- یک نمونه SQL Server می‌تواند چند دیتابیس (`CatalogDb`، `ShopOrderDb`) داشته باشد — نیازی به کانتینر جدا نیست.
+- متغیرهای محیطی در `docker-compose.yml` روی `appsettings.json` اولویت دارند (مثل `Services__Catalog`).
+- Dockerfile چندمرحله‌ای حجم Image نهایی را با جدا کردن build از runtime کم می‌کند.
+- `db.Database.Migrate()` در Program.cs نیاز به `init.sql` دستی برای Order را حذف می‌کند.
+
+### مشکلات و راه‌حل‌ها:
+- (مشکلی برای روز ۲۵ وجود نداشت)
+
+---
+
+## روز ۲۶ (تاریخ: 2026/12/18)
+### کارهای انجام شده:
+- به‌روزرسانی `README.md` با معماری سه‌سرویسی و مستندسازی Saga.
+- به‌روزرسانی `PROJECT-NOTES.md` و `PROJECT_NOTES_FA.md` (معماری کلی، ساختار پوشه‌ها، روزهای ۱۸ تا ۲۶).
+
+### یادگیری‌ها:
+- مستندسازی شفاف منطق Compensation برای ویترین رزومه حیاتی است.
+- همگام نگه داشتن یادداشت‌های انگلیسی و فارسی به یکدستی کمک می‌کند.
+
+### مشکلات و راه‌حل‌ها:
+- (مشکلی برای روز ۲۶ وجود نداشت)

@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+option csharp_namespace = "Catalog.API.Protos";
+
+package catalog;
+
+service CatalogGrpc {
+  rpc ReserveInventory (ReserveInventoryRequest) returns (ReserveInventoryResponse);
+  rpc ReleaseInventory (ReleaseInventoryRequest) returns (ReleaseInventoryResponse);
+}
+
+message ReserveInventoryRequest {
+  string order_id = 1;
+  string product_id = 2;
+  int32 quantity = 3;
+}
+
+message ReserveInventoryResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message ReleaseInventoryRequest {
+  string order_id = 1;
+}
+
+message ReleaseInventoryResponse {
+  bool success = 1;
+  string message = 2;
+}

@@ -8,6 +8,10 @@
   </PropertyGroup>
 
 	<ItemGroup>
+	  <None Remove="Protos\catalog.proto" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.0" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.0" />
@@ -27,12 +31,14 @@
 		</PackageReference>
 		<PackageReference Include="MediatR" Version="12.2.0" />
 		<PackageReference Include="Grpc.Net.Client" Version="2.60.0" />
+		<PackageReference Include="Grpc.AspNetCore" Version="2.60.0" />
 		<PackageReference Include="Google.Protobuf" Version="3.25.2" />
 		<PackageReference Include="Grpc.Tools" Version="2.60.0" PrivateAssets="All" />
 		<PackageReference Include="FluentValidation.AspNetCore" Version="11.3.0" />
 	</ItemGroup>
 
 	<ItemGroup>
+		<Protobuf Include="Protos\catalog.proto" GrpcServices="Server" />
 		<Protobuf Include="Protos\discount.proto" GrpcServices="Client" />
 	</ItemGroup>
 
