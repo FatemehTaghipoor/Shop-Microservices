@@ -432,3 +432,113 @@
 
 ### مشکلات و راه‌حل‌ها:
 - (مشکلی برای روز ۲۶ وجود نداشت)
+
+---
+
+## روز ۲۷ (تاریخ: 2026/12/18)
+### کارهای انجام شده:
+- کد همه سرویس‌ها (Catalog، Discount، Order) کامل است.
+- هر ۷ تست واحد پاس می‌شوند.
+- فایل‌های Migration برای همه سرویس‌ها ساخته شده‌اند.
+- پیکربندی Docker Compose آماده است (۳ API + SQL Server + PostgreSQL + RabbitMQ).
+- README و PROJECT-NOTES تا روز ۲۶ به‌روز شده‌اند.
+
+### در انتظار (منتقل به روز ۲۸):
+- تأیید end-to-end داکر به دلیل ناپایداری آینه MCR
+  (`docker-mcr-mirror.kargadan.ir` خطای `unexpected EOF` می‌دهد) مسدود شده است.
+- به محض پایدار شدن آینه/شبکه دوباره تلاش می‌شود.
+
+---
+
+## روز ۲۸ (تاریخ: 2026/12/19)
+### کارهای انجام شده:
+- ساخت `OrderDto` و `OrderItemDto` برای جداسازی مدل خواندن.
+- پیاده‌سازی `GetOrderByIdQuery` + Handler (با `Include` برای Items).
+- پیاده‌سازی `GetOrdersQuery` + Handler (مرتب‌شده بر اساس CreatedAt نزولی).
+- به‌روزرسانی `OrdersController` با `GET /api/Orders/{id}` و `GET /api/Orders`.
+- افزودن تست واحد برای `GetOrderByIdQueryHandler` (پیدا شد / پیدا نشد).
+- **Docker اجرا نشد** (طبق برنامه: اول کد، آخر Docker).
+
+### یادگیری‌ها:
+- در CQRS، سمت Query از DTO استفاده می‌کند (نه Domain Entity).
+- `Include(o => o.Items)` با Owned Type (`OwnsMany`) کار می‌کند.
+- پراپرتی‌های محاسباتی مثل `Total` ممکن است در `Select` EF Core قابل ترجمه نباشند؛ در این صورت دستی محاسبه شوند.
+
+### مشکلات و راه‌حل‌ها:
+- (مشکلی برای روز ۲۸ وجود نداشت)
+
+---
+
+## روز ۲۹ (تاریخ: 2026/12/24)
+### کارهای انجام شده:
+- پیاده‌سازی Outbox Pattern (`OutboxMessage`، `IOutboxWriter`، `OutboxPublisherService`).
+- افزودن `OrderCompletedEvent` / `OrderFailedEvent`.
+- یکپارچه‌سازی Outbox در `OrderSagaOrchestrator`.
+
+### یادگیری‌ها:
+- Outbox تضمین می‌کند Eventها در صورت خرابی RabbitMQ از دست نروند.
+
+## روز ۳۰ (تاریخ: 2026/12/24)
+### کارهای انجام شده:
+- افزودن Idempotency Key (`IdempotencyRecord`، `IIdempotencyService`).
+- به‌روزرسانی `OrdersController` برای بررسی هدر `Idempotency-Key`.
+
+## روز ۳۱ (تاریخ: 2026/12/24)
+### کارهای انجام شده:
+- ساخت `Basket.API` با Redis.
+- پیاده‌سازی `CustomerBasket`، `BasketItem`، `IBasketRepository`، `RedisBasketRepository`.
+- افزودن کلاینت gRPC به Catalog برای دریافت قیمت محصول.
+- ساخت `BasketController` با Endpointهای GET/POST/DELETE.
+
+## روز ۳۲ (تاریخ: 2026/12/24)
+### کارهای انجام شده:
+- ساخت `ApiGateway` با Ocelot.
+- تنظیم `ocelot.json` برای مسیریابی به Catalog، Order، Basket.
+
+## روز ۳۳ (تاریخ: 2026/12/24)
+### کارهای انجام شده:
+- افزودن Health Checks (`/health`، `/health/ready`، `/health/live`) به همه سرویس‌ها.
+- `AddDbContextCheck` (Catalog، Order)، `AddNpgSql` (Discount)، `AddRedis` (Basket).
+
+## روز ۳۴ (تاریخ: 2026/12/24)
+### کارهای انجام شده:
+- افزودن Serilog به همه سرویس‌ها (Console + File sinks).
+- تنظیم لاگ ساختاریافته با `Enrich.WithMachineName()`.
+
+## روز ۳۵ (تاریخ: 2026/12/24)
+### کارهای انجام شده:
+- افزودن OpenTelemetry (Distributed Tracing) به همه سرویس‌ها.
+- تنظیم Console Exporter + AspNetCore/HttpClient/gRPC instrumentation.
+
+## روز ۳۶ (تاریخ: 2026/12/24)
+### کارهای انجام شده:
+- پیاده‌سازی `OrderCreatedEvent` که از طریق Outbox publish می‌شود.
+- ساخت `OrderCreatedConsumer` در `Basket.API` برای خالی کردن سبد بعد از سفارش.
+
+## روز ۳۷ (تاریخ: 2026/12/24)
+### کارهای انجام شده:
+- افزودن Integration Tests با `WebApplicationFactory`.
+- ساخت `CustomWebApplicationFactory` با InMemory DB و MassTransit InMemory.
+- نوشتن ۳ تست Integration برای `OrdersController`.
+- هر ۱۷ تست سبز (۱۱ Order + ۴ Catalog + ۲ Basket).
+
+## روز ۳۸ (تاریخ: 2026/12/24)
+### کارهای انجام شده:
+- افزودن Rate Limiting به Order، Catalog، Discount و Basket.
+- تنظیم Fixed Window، Sliding Window و Token Bucket.
+
+## روز ۳۹ (تاریخ: 2026/12/24)
+### کارهای انجام شده:
+- ساخت GitHub Actions CI Pipeline (`.github/workflows/ci.yml`).
+- Pipeline روی push/PR اجرا می‌شود: Restore → Build → Test.
+- تأیید موفقیت CI روی GitHub.
+
+## روز ۴۰ (تاریخ: 2026/12/24)
+### کارهای انجام شده:
+- مستندسازی روزهای ۲۸ تا ۳۹ در PROJECT-NOTES و PROJECT_NOTES_FA.
+- بررسی نهایی همه سرویس‌ها و تنظیمات.
+- آماده برای تأیید end-to-end داکر.
+
+### یادگیری‌ها:
+- مستندسازی جامع برای پروژه‌های رزومه‌ای حیاتی است.
+- Pipeline CI/CD کیفیت کد را در هر push تضمین می‌کند.

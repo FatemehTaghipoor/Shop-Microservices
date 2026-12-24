@@ -1,5 +1,8 @@
 ﻿using Order.API.Application.Contracts;
+using Order.API.Events;
+using Order.API.Infrastructure.Outbox;
 using Order.API.Infrastructure.Persistence;
+using Shared.Events;
 using OrderEntity = Order.API.Domain.AggregatesModel.OrderAggregate.Order;
 
 namespace Order.API.Sagas;
@@ -9,6 +12,7 @@ public class OrderSagaOrchestrator
     private readonly IInventoryService _inventory;
     private readonly IDiscountService _discount;
     private readonly IPaymentService _payment;
+    private readonly IOutboxWriter _outbox;
     private readonly OrderContext _db;
     private readonly ILogger<OrderSagaOrchestrator> _logger;
 
@@ -16,12 +20,14 @@ public class OrderSagaOrchestrator
         IInventoryService inventory,
         IDiscountService discount,
         IPaymentService payment,
+        IOutboxWriter outbox,
         OrderContext db,
         ILogger<OrderSagaOrchestrator> logger)
     {
         _inventory = inventory;
         _discount = discount;
         _payment = payment;
+        _outbox = outbox;
         _db = db;
         _logger = logger;
     }
@@ -76,6 +82,13 @@ public class OrderSagaOrchestrator
             order.MarkCompleted();
             await _db.SaveChangesAsync(ct);
 
+            // Outbox: write OrderCompletedEvent + OrderCreatedEvent
+            await _outbox.WriteAsync(
+                new OrderCompletedEvent(order.Id, order.BuyerId, order.TotalAmount, DateTime.UtcNow), ct);
+
+            await _outbox.WriteAsync(
+                new Shared.Events.OrderCreatedEvent(order.Id, order.BuyerId, order.TotalAmount, DateTime.UtcNow), ct);
+
             return saga;
         }
         catch (Exception ex)
@@ -99,6 +112,9 @@ public class OrderSagaOrchestrator
             saga.Status = SagaStatus.Failed;
             saga.UpdatedAt = DateTime.UtcNow;
             await _db.SaveChangesAsync(ct);
+
+            // Outbox: write OrderFailedEvent
+            await _outbox.WriteAsync(new OrderFailedEvent(order.Id, ex.Message, DateTime.UtcNow), ct);
 
             return saga;
         }

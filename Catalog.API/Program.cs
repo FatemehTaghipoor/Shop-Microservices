@@ -5,11 +5,18 @@ using Discount.Grpc;
 using FluentValidation;
 using MassTransit;
 using MediatR;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 using Polly;
 using Polly.Extensions.Http;
+using Serilog;
+using Serilog.Events;
 using System.Data;
+using System.Threading.RateLimiting;
 
 namespace CatalogAPI
 {
@@ -19,7 +26,30 @@ namespace CatalogAPI
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // 1. ثبت سرویس‌های پایه
+            Log.Logger = new LoggerConfiguration()
+                .MinimumLevel.Information()
+                .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+                .MinimumLevel.Override("Microsoft.Hosting.Lifetime", LogEventLevel.Information)
+                .MinimumLevel.Override("MassTransit", LogEventLevel.Warning)
+                .Enrich.FromLogContext()
+                .Enrich.WithMachineName()
+                .WriteTo.Console()
+                .WriteTo.File("logs/log-.txt", rollingInterval: RollingInterval.Day)
+                .CreateLogger();
+
+            builder.Host.UseSerilog();
+
+            builder.Services.AddOpenTelemetry()
+                .WithTracing(tracing =>
+                {
+                    tracing
+                        .SetResourceBuilder(ResourceBuilder.CreateDefault().AddService("Catalog.API"))
+                        .AddAspNetCoreInstrumentation()
+                        .AddHttpClientInstrumentation()
+                        .AddGrpcClientInstrumentation()
+                        .AddConsoleExporter();
+                });
+
             builder.Services.AddControllers();
             builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
             builder.Services.AddProblemDetails();
@@ -28,7 +58,6 @@ namespace CatalogAPI
             builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(Catalog.API.Application.Behaviors.TransactionBehavior<,>));
             builder.Services.AddGrpc();
 
-            // 2. دیتابیس
             builder.Services.AddDbContext<CatalogContext>(options =>
             {
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
@@ -37,7 +66,6 @@ namespace CatalogAPI
             builder.Services.AddTransient<IDbConnection>(sp =>
                 new SqlConnection(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-            // 3. CORS
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("CorsPolicy", policyBuilder =>
@@ -49,7 +77,6 @@ namespace CatalogAPI
                 });
             });
 
-            // 4. Swagger (بدون JWT)
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen(options =>
             {
@@ -61,7 +88,6 @@ namespace CatalogAPI
                 });
             });
 
-            // 5. Polly (Retry و Circuit Breaker)
             var retryPolicy = HttpPolicyExtensions
                 .HandleTransientHttpError()
                 .WaitAndRetryAsync(3, retryAttempt => TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)));
@@ -70,7 +96,6 @@ namespace CatalogAPI
                 .HandleTransientHttpError()
                 .CircuitBreakerAsync(5, TimeSpan.FromSeconds(30));
 
-            // 6. gRPC Client (Discount)
             builder.Services.AddGrpcClient<DiscountService.DiscountServiceClient>(options =>
             {
                 var discountUrl = builder.Configuration["DiscountGrpcUrl"] ?? "http://localhost:5001";
@@ -79,7 +104,6 @@ namespace CatalogAPI
             .AddPolicyHandler(retryPolicy)
             .AddPolicyHandler(circuitBreakerPolicy);
 
-            // 7. MassTransit (RabbitMQ)
             var rabbitHost = builder.Configuration["RabbitMq:Host"] ?? "localhost";
             builder.Services.AddMassTransit(x =>
             {
@@ -99,25 +123,30 @@ namespace CatalogAPI
                 });
             });
 
-            // 8. احراز هویت با API Key
-            //builder.Services.AddScoped<Catalog.API.Controllers.ApiKeyAttribute>();
+            builder.Services.AddHealthChecks()
+                .AddDbContextCheck<CatalogContext>("database", tags: new[] { "db" });
+
+            builder.Services.AddRateLimiter(options =>
+            {
+                options.RejectionStatusCode = 429;
+
+                options.AddFixedWindowLimiter("fixed", limiterOptions =>
+                {
+                    limiterOptions.PermitLimit = 10;
+                    limiterOptions.Window = TimeSpan.FromSeconds(10);
+                    limiterOptions.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+                    limiterOptions.QueueLimit = 2;
+                });
+            });
 
             var app = builder.Build();
 
-            // اجرای خودکار Migrationها هنگام شروع برنامه
-            using (var scope = app.Services.CreateScope())
-            {
-                var dbContext = scope.ServiceProvider.GetRequiredService<CatalogContext>();
-                dbContext.Database.Migrate();
-            }
-            // اجرای خودکار Migrationها هنگام شروع برنامه
             using (var scope = app.Services.CreateScope())
             {
                 var dbContext = scope.ServiceProvider.GetRequiredService<CatalogContext>();
                 dbContext.Database.Migrate();
             }
 
-            // 9. Middleware Pipeline
             app.UseExceptionHandler();
 
             if (app.Environment.IsDevelopment())
@@ -127,10 +156,33 @@ namespace CatalogAPI
             }
 
             app.UseCors("CorsPolicy");
+            app.UseRateLimiter();
             app.MapGrpcService<CatalogGrpcService>();
             app.MapControllers();
 
-            app.Run();
+            app.MapHealthChecks("/health");
+            app.MapHealthChecks("/health/ready", new HealthCheckOptions
+            {
+                Predicate = check => check.Tags.Contains("db")
+            });
+            app.MapHealthChecks("/health/live", new HealthCheckOptions
+            {
+                Predicate = _ => false
+            });
+
+            try
+            {
+                Log.Information("Starting Catalog.API");
+                app.Run();
+            }
+            catch (Exception ex)
+            {
+                Log.Fatal(ex, "Catalog.API terminated unexpectedly");
+            }
+            finally
+            {
+                Log.CloseAndFlush();
+            }
         }
     }
 }

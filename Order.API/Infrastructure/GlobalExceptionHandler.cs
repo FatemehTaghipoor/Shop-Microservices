@@ -36,7 +36,7 @@ public class GlobalExceptionHandler : IExceptionHandler
         {
             problemDetails.Title = "Internal Server Error";
             problemDetails.Status = StatusCodes.Status500InternalServerError;
-            problemDetails.Detail = "An unexpected error occurred.";
+            problemDetails.Detail = exception.ToString(); // ← خطای واقعی برای دیباگ
             httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
         }
 

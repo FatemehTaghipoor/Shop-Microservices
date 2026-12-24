@@ -54,6 +54,28 @@
     depends_on:
       - discountdb
 
+
+  order-api:
+    image: order-api
+    build:
+      context: .
+      dockerfile: src/Services/Order.API/Dockerfile
+    container_name: shop-order-api
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__OrderConnection=Server=sqldata;Database=ShopOrderDb;User Id=sa;Password=ShopProject!123;TrustServerCertificate=True
+      - Services__Catalog=http://catalog-api:8080
+      - Services__Discount=http://discount-api:8080
+      - ApiKey=ShopProject-Secret-Key-2026
+    ports:
+      - "8082:8080"
+    depends_on:
+      - sqldata
+      - catalog-api
+      - discount-api
+    networks:
+      - shop-network
+
 volumes:
   sql_data:
   postgres_data:

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Order.API.Application.Contracts;
 using Order.API.Domain.AggregatesModel.OrderAggregate;
+using Order.API.Infrastructure.Outbox;
 using Order.API.Sagas;
 using Order.API.Tests.Helpers;
 using OrderEntity = Order.API.Domain.AggregatesModel.OrderAggregate.Order;
@@ -14,6 +15,7 @@ public class OrderSagaOrchestratorTests
     private readonly Mock<IInventoryService> _inventory = new();
     private readonly Mock<IDiscountService> _discount = new();
     private readonly Mock<IPaymentService> _payment = new();
+    private readonly Mock<IOutboxWriter> _outbox = new();
     private readonly ILogger<OrderSagaOrchestrator> _logger = NullLogger<OrderSagaOrchestrator>.Instance;
 
     private OrderSagaOrchestrator CreateOrchestrator(out Infrastructure.Persistence.OrderContext db)
@@ -23,6 +25,7 @@ public class OrderSagaOrchestratorTests
             _inventory.Object,
             _discount.Object,
             _payment.Object,
+            _outbox.Object,
             db,
             _logger);
     }

@@ -426,3 +426,114 @@
 
 ### Issues & Solutions:
 - (No issues for Day 26)
+
+---
+
+## Day 27 (Date: 2026/12/18)
+### Completed Tasks:
+- All code for Catalog, Discount, and Order services is complete.
+- All 7 unit tests pass.
+- Migration files are generated for all services.
+- Docker Compose configuration is ready (3 APIs + SQL Server + PostgreSQL + RabbitMQ).
+- README and PROJECT-NOTES updated through Day 26.
+
+### Pending (moved to Day 28):
+- Docker end-to-end verification is blocked by unstable MCR mirror
+  (`docker-mcr-mirror.kargadan.ir` returns `unexpected EOF`).
+- Will retry when mirror/network is stable.
+
+---
+
+## Day 28 (Date: 2026/12/19)
+### Completed Tasks:
+- Created `OrderDto` and `OrderItemDto` for read model separation.
+- Implemented `GetOrderByIdQuery` + Handler (uses `Include` for Items).
+- Implemented `GetOrdersQuery` + Handler (ordered by CreatedAt desc).
+- Updated `OrdersController` with `GET /api/Orders/{id}` and `GET /api/Orders`.
+- Added unit tests for `GetOrderByIdQueryHandler` (found / not found).
+- **Did NOT run Docker** (per plan: finish code first, Docker at the end).
+
+### Learnings:
+- In CQRS, Query side uses DTOs (not Domain Entities) for read operations.
+- `Include(o => o.Items)` works with `OwnsMany` owned types.
+- Computed properties like `Total` may not be translatable in EF Core `Select`; compute manually if needed.
+
+### Issues & Solutions:
+- (No issues for Day 28)
+
+---
+
+
+## Day 29 (Date: 2026/12/24)
+### Completed Tasks:
+- Implemented Outbox Pattern (`OutboxMessage`, `IOutboxWriter`, `OutboxPublisherService`).
+- Added `OrderCompletedEvent` / `OrderFailedEvent`.
+- Integrated Outbox into `OrderSagaOrchestrator`.
+
+### Learnings:
+- Outbox ensures events are not lost if RabbitMQ is down.
+
+## Day 30 (Date: 2026/12/24)
+### Completed Tasks:
+- Added Idempotency Key support (`IdempotencyRecord`, `IIdempotencyService`).
+- Updated `OrdersController` to check `Idempotency-Key` header.
+
+## Day 31 (Date: 2026/12/24)
+### Completed Tasks:
+- Created `Basket.API` with Redis.
+- Implemented `CustomerBasket`, `BasketItem`, `IBasketRepository`, `RedisBasketRepository`.
+- Added gRPC client to Catalog for product price lookup.
+- Created `BasketController` with GET/POST/DELETE endpoints.
+
+## Day 32 (Date: 2026/12/24)
+### Completed Tasks:
+- Created `ApiGateway` with Ocelot.
+- Configured `ocelot.json` for routing to Catalog, Order, Basket.
+
+## Day 33 (Date: 2026/12/24)
+### Completed Tasks:
+- Added Health Checks (`/health`, `/health/ready`, `/health/live`) to all services.
+- `AddDbContextCheck` (Catalog, Order), `AddNpgSql` (Discount), `AddRedis` (Basket).
+
+## Day 34 (Date: 2026/12/24)
+### Completed Tasks:
+- Added Serilog to all services (Console + File sinks).
+- Configured structured logging with `Enrich.WithMachineName()`.
+
+## Day 35 (Date: 2026/12/24)
+### Completed Tasks:
+- Added OpenTelemetry (Distributed Tracing) to all services.
+- Configured Console Exporter + AspNetCore/HttpClient/gRPC instrumentation.
+
+## Day 36 (Date: 2026/12/24)
+### Completed Tasks:
+- Implemented `OrderCreatedEvent` published via Outbox.
+- Created `OrderCreatedConsumer` in `Basket.API` to clear basket after order.
+
+## Day 37 (Date: 2026/12/24)
+### Completed Tasks:
+- Added Integration Tests with `WebApplicationFactory`.
+- Created `CustomWebApplicationFactory` with InMemory DB and MassTransit InMemory.
+- Wrote 3 integration tests for `OrdersController`.
+- All 17 tests green (11 Order + 4 Catalog + 2 Basket).
+
+## Day 38 (Date: 2026/12/24)
+### Completed Tasks:
+- Added Rate Limiting to Order, Catalog, Discount, and Basket.
+- Configured Fixed Window, Sliding Window, and Token Bucket limiters.
+
+## Day 39 (Date: 2026/12/24)
+### Completed Tasks:
+- Created GitHub Actions CI pipeline (`.github/workflows/ci.yml`).
+- Pipeline runs Restore → Build → Test on push/PR.
+- Verified CI passes on GitHub.
+
+## Day 40 (Date: 2026/12/24)
+### Completed Tasks:
+- Documented Days 28-39 in PROJECT-NOTES and PROJECT_NOTES_FA.
+- Final review of all services and configurations.
+- Ready for Docker end-to-end verification.
+
+### Learnings:
+- Comprehensive documentation is essential for portfolio projects.
+- CI/CD pipeline ensures code quality on every push.
